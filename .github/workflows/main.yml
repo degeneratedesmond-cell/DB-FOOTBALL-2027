@@ -1,0 +1,36 @@
+
+name: DB FOOTBALL 2027 PSP Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'DB_FOOTBALL_2027_PSP_V2_0_SOURCE.zip'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source files
+        uses: actions/checkout@v4
+
+      - name: Extract V2.0 source
+        run: |
+          unzip -q DB_FOOTBALL_2027_PSP_V2_0_SOURCE.zip -d source
+
+      - name: Compile PSP game
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/source/DB_FOOTBALL_2027_PSP_V2_0:/source" \
+            -w /source \
+            pspdev/pspdev:latest \
+            make
+
+      - name: Save EBOOT.PBP
+        uses: actions/upload-artifact@v4
+        with:
+          name: DB-FOOTBALL-2027-PSP
+          path: source/DB_FOOTBALL_2027_PSP_V2_0/EBOOT.PBP
+          if-no-files-found: error
